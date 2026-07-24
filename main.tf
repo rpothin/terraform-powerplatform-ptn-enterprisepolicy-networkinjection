@@ -1,5 +1,3 @@
-data "powerplatform_environments" "all" {}
-
 # ==============================================================================
 # INPUT VALIDATION (cross-variable preconditions)
 # ==============================================================================
@@ -265,18 +263,14 @@ resource "powerplatform_enterprise_policy" "this" {
   policy_type    = "NetworkInjection"
   system_id      = azapi_resource.enterprise_policy.output.properties.systemId
 
-  lifecycle {
-    # Guard with length check so that the preconditions are skipped when the
-    # data source returns no data (e.g., during unit tests with mock providers).
-    precondition {
-      condition     = length(data.powerplatform_environments.all.environments) == 0 || contains(keys(local.environments_by_id), each.value.id)
-      error_message = "Environment '${each.key}' (ID: ${each.value.id}) was not found in the tenant. Verify the environment ID is correct and the provider has access to it."
-    }
-
-    precondition {
-      condition     = length(data.powerplatform_environments.all.environments) == 0 || !contains(keys(local.environments_by_id), each.value.id) || local.environments_by_id[each.value.id].location == var.enterprise_policy_location
-      error_message = "Environment '${each.key}' is not in the '${var.enterprise_policy_location}' Power Platform region. All environments must match enterprise_policy_location."
-    }
-  }
+  # Environment existence and region-match validation is intentionally NOT
+  # performed via a tenant-wide `data "powerplatform_environments"` lookup.
+  # That data source has no filtering: it enumerates every environment in the
+  # tenant and, per environment, calls into that environment's Dataverse Web
+  # API to resolve currency info. A single unrelated broken/inaccessible
+  # environment anywhere else in the tenant fails that read and blocks this
+  # module entirely, even when the environments actually referenced by
+  # var.environments are healthy. Instead, invalid or region-mismatched
+  # environment ids are caught by this resource's own API call at apply time.
 }
 

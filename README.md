@@ -70,7 +70,6 @@ The following resources are used by this module:
 - [azapi_resource.enterprise_policy](https://registry.terraform.io/providers/azure/azapi/latest/docs/resources/resource) (resource)
 - [powerplatform_enterprise_policy.this](https://registry.terraform.io/providers/microsoft/power-platform/latest/docs/resources/enterprise_policy) (resource)
 - [terraform_data.preconditions](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) (resource)
-- [powerplatform_environments.all](https://registry.terraform.io/providers/microsoft/power-platform/latest/docs/data-sources/environments) (data source)
 
 <!-- markdownlint-disable MD013 -->
 ## Required Inputs

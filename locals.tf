@@ -33,11 +33,6 @@ locals {
     }
   }
 
-  # Lookup map: environment GUID → environment object (for location validation)
-  environments_by_id = {
-    for env in data.powerplatform_environments.all.environments : env.id => env
-  }
-
   # Resolved PE subnet ID — failover (BYO mode returns empty string; PE subnet not part of network_config)
   failover_pe_subnet_id = length(module.failover_vnet) > 0 ? module.failover_vnet[0].subnets["pe"].resource_id : ""
 

@@ -39,58 +39,105 @@ module "resource_group" {
 # NETWORK INFRASTRUCTURE (conditional on create_network_infrastructure)
 # ==============================================================================
 
-module "primary_nsg" {
-  count   = var.create_network_infrastructure && var.primary_vnet_config != null && var.failover_vnet_config != null ? 1 : 0
-  source  = "Azure/avm-res-network-networksecuritygroup/azurerm"
-  version = "~> 0.5"
+resource "azurerm_network_security_group" "primary_nsg" {
+  count = var.create_network_infrastructure && var.primary_vnet_config != null && var.failover_vnet_config != null ? 1 : 0
 
-  enable_telemetry    = false
   location            = try(var.primary_vnet_config.location, "")
   name                = "${var.enterprise_policy_name}-primary-nsg"
   resource_group_name = module.resource_group.name
-  security_rules      = local.nsg_security_rules_map
   tags                = var.tags
+
+  dynamic "security_rule" {
+    for_each = local.nsg_security_rules_map
+    content {
+      access                     = security_rule.value.access
+      description                = security_rule.value.description
+      destination_address_prefix = security_rule.value.destination_address_prefix
+      destination_port_range     = security_rule.value.destination_port_range
+      direction                  = security_rule.value.direction
+      name                       = security_rule.value.name
+      priority                   = security_rule.value.priority
+      protocol                   = security_rule.value.protocol
+      source_address_prefix      = security_rule.value.source_address_prefix
+      source_port_range          = security_rule.value.source_port_range
+    }
+  }
 }
 
-module "failover_nsg" {
-  count   = var.create_network_infrastructure && var.primary_vnet_config != null && var.failover_vnet_config != null ? 1 : 0
-  source  = "Azure/avm-res-network-networksecuritygroup/azurerm"
-  version = "~> 0.5"
+resource "azurerm_network_security_group" "failover_nsg" {
+  count = var.create_network_infrastructure && var.primary_vnet_config != null && var.failover_vnet_config != null ? 1 : 0
 
-  enable_telemetry    = false
   location            = try(var.failover_vnet_config.location, "")
   name                = "${var.enterprise_policy_name}-failover-nsg"
   resource_group_name = module.resource_group.name
-  security_rules      = local.nsg_security_rules_map
   tags                = var.tags
+
+  dynamic "security_rule" {
+    for_each = local.nsg_security_rules_map
+    content {
+      access                     = security_rule.value.access
+      description                = security_rule.value.description
+      destination_address_prefix = security_rule.value.destination_address_prefix
+      destination_port_range     = security_rule.value.destination_port_range
+      direction                  = security_rule.value.direction
+      name                       = security_rule.value.name
+      priority                   = security_rule.value.priority
+      protocol                   = security_rule.value.protocol
+      source_address_prefix      = security_rule.value.source_address_prefix
+      source_port_range          = security_rule.value.source_port_range
+    }
+  }
 }
 
-module "primary_pe_nsg" {
-  count   = var.create_network_infrastructure && var.primary_vnet_config != null && var.failover_vnet_config != null ? 1 : 0
-  source  = "Azure/avm-res-network-networksecuritygroup/azurerm"
-  version = "~> 0.5"
+resource "azurerm_network_security_group" "primary_pe_nsg" {
+  count = var.create_network_infrastructure && var.primary_vnet_config != null && var.failover_vnet_config != null ? 1 : 0
 
-  enable_telemetry    = false
   location            = try(var.primary_vnet_config.location, "")
   name                = "${var.enterprise_policy_name}-primary-pe-nsg"
   resource_group_name = module.resource_group.name
-  security_rules      = local.nsg_pe_security_rules_map
   tags                = var.tags
+
+  dynamic "security_rule" {
+    for_each = local.nsg_pe_security_rules_map
+    content {
+      access                     = security_rule.value.access
+      description                = security_rule.value.description
+      destination_address_prefix = security_rule.value.destination_address_prefix
+      destination_port_range     = security_rule.value.destination_port_range
+      direction                  = security_rule.value.direction
+      name                       = security_rule.value.name
+      priority                   = security_rule.value.priority
+      protocol                   = security_rule.value.protocol
+      source_address_prefix      = security_rule.value.source_address_prefix
+      source_port_range          = security_rule.value.source_port_range
+    }
+  }
 }
 
-module "failover_pe_nsg" {
-  count   = var.create_network_infrastructure && var.primary_vnet_config != null && var.failover_vnet_config != null ? 1 : 0
-  source  = "Azure/avm-res-network-networksecuritygroup/azurerm"
-  version = "~> 0.5"
+resource "azurerm_network_security_group" "failover_pe_nsg" {
+  count = var.create_network_infrastructure && var.primary_vnet_config != null && var.failover_vnet_config != null ? 1 : 0
 
-  enable_telemetry    = false
   location            = try(var.failover_vnet_config.location, "")
   name                = "${var.enterprise_policy_name}-failover-pe-nsg"
   resource_group_name = module.resource_group.name
-  security_rules      = local.nsg_pe_security_rules_map
   tags                = var.tags
-}
 
+  dynamic "security_rule" {
+    for_each = local.nsg_pe_security_rules_map
+    content {
+      access                     = security_rule.value.access
+      description                = security_rule.value.description
+      destination_address_prefix = security_rule.value.destination_address_prefix
+      destination_port_range     = security_rule.value.destination_port_range
+      direction                  = security_rule.value.direction
+      name                       = security_rule.value.name
+      priority                   = security_rule.value.priority
+      protocol                   = security_rule.value.protocol
+      source_address_prefix      = security_rule.value.source_address_prefix
+      source_port_range          = security_rule.value.source_port_range
+    }
+  }
+}
 module "primary_vnet" {
   count   = var.create_network_infrastructure && var.primary_vnet_config != null && var.failover_vnet_config != null ? 1 : 0
   source  = "Azure/avm-res-network-virtualnetwork/azurerm"
@@ -114,7 +161,7 @@ module "primary_vnet" {
         }
       }]
       network_security_group = {
-        id = module.primary_nsg[0].resource_id
+        id = azurerm_network_security_group.primary_nsg[0].id
       }
     }
     pe = {
@@ -122,7 +169,7 @@ module "primary_vnet" {
       address_prefixes                  = [try(var.primary_vnet_config.pe_subnet_cidr, "10.0.1.0/24")]
       private_endpoint_network_policies = "NetworkSecurityGroupEnabled"
       network_security_group = {
-        id = module.primary_pe_nsg[0].resource_id
+        id = azurerm_network_security_group.primary_pe_nsg[0].id
       }
     }
   }
@@ -167,7 +214,7 @@ module "failover_vnet" {
         }
       }]
       network_security_group = {
-        id = module.failover_nsg[0].resource_id
+        id = azurerm_network_security_group.failover_nsg[0].id
       }
     }
     pe = {
@@ -175,7 +222,7 @@ module "failover_vnet" {
       address_prefixes                  = [try(var.failover_vnet_config.pe_subnet_cidr, "10.1.1.0/24")]
       private_endpoint_network_policies = "NetworkSecurityGroupEnabled"
       network_security_group = {
-        id = module.failover_pe_nsg[0].resource_id
+        id = azurerm_network_security_group.failover_pe_nsg[0].id
       }
     }
   }

@@ -59,7 +59,7 @@ The following requirements are needed by this module:
 
 - <a name="requirement_azapi"></a> [azapi](#requirement\_azapi) (~> 2.4)
 
-- <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) (~> 4.0)
+- <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) (~> 5.0)
 
 - <a name="requirement_powerplatform"></a> [powerplatform](#requirement\_powerplatform) (~> 4.0)
 
@@ -68,6 +68,10 @@ The following requirements are needed by this module:
 The following resources are used by this module:
 
 - [azapi_resource.enterprise_policy](https://registry.terraform.io/providers/azure/azapi/latest/docs/resources/resource) (resource)
+- [azurerm_network_security_group.failover_nsg](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/network_security_group) (resource)
+- [azurerm_network_security_group.failover_pe_nsg](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/network_security_group) (resource)
+- [azurerm_network_security_group.primary_nsg](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/network_security_group) (resource)
+- [azurerm_network_security_group.primary_pe_nsg](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/network_security_group) (resource)
 - [powerplatform_enterprise_policy.this](https://registry.terraform.io/providers/microsoft/power-platform/latest/docs/resources/enterprise_policy) (resource)
 - [terraform_data.preconditions](https://registry.terraform.io/providers/hashicorp/terraform/latest/docs/resources/data) (resource)
 
@@ -359,35 +363,11 @@ Description: The name of the Azure resource group.
 
 The following Modules are called:
 
-### <a name="module_failover_nsg"></a> [failover\_nsg](#module\_failover\_nsg)
-
-Source: Azure/avm-res-network-networksecuritygroup/azurerm
-
-Version: ~> 0.5
-
-### <a name="module_failover_pe_nsg"></a> [failover\_pe\_nsg](#module\_failover\_pe\_nsg)
-
-Source: Azure/avm-res-network-networksecuritygroup/azurerm
-
-Version: ~> 0.5
-
 ### <a name="module_failover_vnet"></a> [failover\_vnet](#module\_failover\_vnet)
 
 Source: Azure/avm-res-network-virtualnetwork/azurerm
 
 Version: ~> 0.17
-
-### <a name="module_primary_nsg"></a> [primary\_nsg](#module\_primary\_nsg)
-
-Source: Azure/avm-res-network-networksecuritygroup/azurerm
-
-Version: ~> 0.5
-
-### <a name="module_primary_pe_nsg"></a> [primary\_pe\_nsg](#module\_primary\_pe\_nsg)
-
-Source: Azure/avm-res-network-networksecuritygroup/azurerm
-
-Version: ~> 0.5
 
 ### <a name="module_primary_vnet"></a> [primary\_vnet](#module\_primary\_vnet)
 

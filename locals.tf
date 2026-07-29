@@ -105,13 +105,13 @@ locals {
   # Merged NSG rules: custom rules are evaluated first (lower priority = higher precedence)
   nsg_security_rules = concat(var.nsg_additional_rules, local.nsg_default_rules)
 
-  # NSG security rules as a map keyed by rule name, for use with the AVM NSG module
+  # NSG security rules as a map keyed by rule name, for dynamic security_rule blocks
   nsg_security_rules_map = { for rule in local.nsg_security_rules : rule.name => rule }
 
   # Merged NSG rules for PE subnets (same defaults; no mandatory outbound rules unlike PP NSG)
   nsg_pe_security_rules = concat(var.nsg_pe_additional_rules, local.nsg_default_rules)
 
-  # PE NSG security rules as a map keyed by rule name, for use with the AVM NSG module
+  # PE NSG security rules as a map keyed by rule name, for dynamic security_rule blocks
   nsg_pe_security_rules_map = { for rule in local.nsg_pe_security_rules : rule.name => rule }
 
   # Resolved PE subnet ID — primary (BYO mode returns empty string; PE subnet not part of network_config)
